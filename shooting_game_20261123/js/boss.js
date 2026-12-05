@@ -366,10 +366,9 @@ function updateBoss() {
             )
         ) {
 
-            bullets.splice(
-                bi,
-                1
-            );
+            if (!bullet.piercing) {
+                bullets.splice(bi, 1);
+            }
 
             boss.hp--;
 

@@ -116,7 +116,9 @@ function updateEnemiesAndBullets() {
 
             if (hit(e, bullet)) {
 
-                bullets.splice(bi, 1);
+                if (!bullet.piercing) {
+                    bullets.splice(bi, 1);
+                }
 
                 enemies.splice(ei, 1);
 
@@ -432,4 +434,3 @@ function updateItems() {
         }
     }
 }
-    

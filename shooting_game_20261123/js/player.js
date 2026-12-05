@@ -44,7 +44,8 @@ function resetPlayer() {
     moveY = 0;
 
     weaponLevel = 1;
-
+    let piercingShot = false;
+    let laserMode = false;
     lastPlayerHp = player.hp;
 
     hpFill.style.width = "100%";
@@ -63,57 +64,212 @@ function resetPlayer() {
 
 function shoot() {
 
-    if (bullets.length >= MAX_BULLETS) {
+    if (!gameRunning) {
         return;
     }
 
     if (
-        !gameRunning ||
-        (
-            typeof warningFrames !== "undefined" &&
-            warningFrames > 0
-        )
+        typeof warningFrames !== "undefined" &&
+        warningFrames > 0
     ) {
         return;
     }
 
+    if (bullets.length >= MAX_BULLETS) {
+        return;
+    }
+
+    const bulletX =
+        player.x + player.width;
+
+    const bulletY =
+        player.y + player.height / 2 - 6;
+
+    // レーザー
+    if (laserMode) {
+
+        bullets.push({
+            x: bulletX,
+            y: player.y + player.height / 2 - 4,
+
+            width: canvas.width,
+            height: 8,
+
+            dx: 0,
+            dy: 0,
+
+            laser: true,
+            piercing: true
+        });
+
+        playSound(1000, 0.08);
+        return;
+    }
+
+    // Lv1
     if (weaponLevel === 1) {
 
         bullets.push({
-            x: player.x + player.width,
-            y: player.y + player.height / 2 - 6,
+            x: bulletX,
+            y: bulletY,
+
             width: 20,
             height: 12,
-            dx: 12,
-            dy: 0
-        });
 
-    } else {
+            dx: 12,
+            dy: 0,
+
+            piercing: false
+        });
+    }
+
+    // Lv2（3WAY）
+    else if (weaponLevel === 2) {
 
         bullets.push(
+
             {
-                x: player.x + player.width,
-                y: player.y + player.height / 2 - 6,
+                x: bulletX,
+                y: bulletY,
                 width: 20,
                 height: 12,
                 dx: 12,
-                dy: 0
+                dy: 0,
+                piercing: false
             },
+
             {
-                x: player.x + player.width,
-                y: player.y + player.height / 2 - 6,
+                x: bulletX,
+                y: bulletY,
                 width: 20,
                 height: 12,
                 dx: 11,
-                dy: -2
+                dy: -2,
+                piercing: false
             },
+
             {
-                x: player.x + player.width,
-                y: player.y + player.height / 2 - 6,
+                x: bulletX,
+                y: bulletY,
                 width: 20,
                 height: 12,
                 dx: 11,
-                dy: 2
+                dy: 2,
+                piercing: false
+            }
+        );
+    }
+
+    // Lv3（5WAY）
+    else if (weaponLevel === 3) {
+
+        bullets.push(
+
+            {
+                x: bulletX,
+                y: bulletY,
+                width: 20,
+                height: 12,
+                dx: 12,
+                dy: 0,
+                piercing: false
+            },
+
+            {
+                x: bulletX,
+                y: bulletY,
+                width: 20,
+                height: 12,
+                dx: 11,
+                dy: -4,
+                piercing: false
+            },
+
+            {
+                x: bulletX,
+                y: bulletY,
+                width: 20,
+                height: 12,
+                dx: 11,
+                dy: -2,
+                piercing: false
+            },
+
+            {
+                x: bulletX,
+                y: bulletY,
+                width: 20,
+                height: 12,
+                dx: 11,
+                dy: 2,
+                piercing: false
+            },
+
+            {
+                x: bulletX,
+                y: bulletY,
+                width: 20,
+                height: 12,
+                dx: 11,
+                dy: 4,
+                piercing: false
+            }
+        );
+    }
+
+    // Lv4以上（5WAY+貫通）
+    else {
+
+        bullets.push(
+
+            {
+                x: bulletX,
+                y: bulletY,
+                width: 20,
+                height: 12,
+                dx: 12,
+                dy: 0,
+                piercing: true
+            },
+
+            {
+                x: bulletX,
+                y: bulletY,
+                width: 20,
+                height: 12,
+                dx: 11,
+                dy: -4,
+                piercing: true
+            },
+
+            {
+                x: bulletX,
+                y: bulletY,
+                width: 20,
+                height: 12,
+                dx: 11,
+                dy: -2,
+                piercing: true
+            },
+
+            {
+                x: bulletX,
+                y: bulletY,
+                width: 20,
+                height: 12,
+                dx: 11,
+                dy: 2,
+                piercing: true
+            },
+
+            {
+                x: bulletX,
+                y: bulletY,
+                width: 20,
+                height: 12,
+                dx: 11,
+                dy: 4,
+                piercing: true
             }
         );
     }
@@ -126,7 +282,22 @@ function shoot() {
 ========================== */
 
 function updatePlayer() {
-
+if (score >= 10000) {
+    weaponLevel = 5;
+    laserMode = true;
+    piercingShot = true;
+}
+else if (score >= 6000) {
+    weaponLevel = 4;
+    laserMode = false;
+    piercingShot = true;
+}
+else if (score >= 3000) {
+    weaponLevel = 3;
+}
+else if (score >= 1000) {
+    weaponLevel = 2;
+}
     player.x += moveX * player.speed;
     player.y += moveY * player.speed;
 
