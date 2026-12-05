@@ -110,31 +110,34 @@ function finalizeBossSpawn() {
     const bossHp =
         STAGE_BOSS_HP[stage];
 
-boss = {
-    image: bossImages[stage] || bossImages[1],
+    boss = {
+        image: bossImages[stage] || bossImages[1],
 
-    x: Math.max(
-        80,
-        canvas.width - 280
-    ),
+        x: Math.max(
+            80,
+            canvas.width - 280
+        ),
 
-    y: Math.max(
-        0,
-        canvas.height / 2 - 100
-    ),
+        y: Math.max(
+            0,
+            canvas.height / 2 - 100
+        ),
 
-    width: 240,
-    height: 200,
+        width: 240,
+        height: 200,
 
-    hp: bossHp,
-    maxHp: bossHp,
+        hp: bossHp,
+        maxHp: bossHp,
 
-    speed:
-        3 +
-        (stage - 1) * 0.35,
+        speed:
+            3 +
+            (stage - 1) * 0.35,
 
-    dir: 1
-};
+        dir: 1,
+        // 追加
+        xDir: 1,
+        rotation: 0
+    };
     lastBossHp = boss.hp;
 
     bossFill.style.width =
@@ -199,21 +202,79 @@ function updateBoss() {
     }
 
     /* 移動 */
+    // STAGE1
+    if (stage === 1) {
 
-    boss.y +=
-        boss.speed *
-        boss.dir;
+        boss.y += boss.speed * boss.dir;
 
-    if (
-        boss.y < 0 ||
-        boss.y +
-        boss.height >
-        canvas.height
-    ) {
-
-        boss.dir *= -1;
+        if (
+            boss.y < 0 ||
+            boss.y + boss.height > canvas.height
+        ) {
+            boss.dir *= -1;
+        }
     }
 
+    // STAGE2
+    else if (stage === 2) {
+
+        boss.rotation += 0.03;
+
+        boss.y += boss.speed * boss.dir;
+
+        if (
+            boss.y < 0 ||
+            boss.y + boss.height > canvas.height
+        ) {
+            boss.dir *= -1;
+        }
+    }
+
+    // STAGE3
+    else if (stage === 3) {
+
+        boss.rotation += 0.04;
+
+        boss.y += boss.speed * boss.dir;
+        boss.x += 2 * boss.xDir;
+
+        if (
+            boss.y < 0 ||
+            boss.y + boss.height > canvas.height
+        ) {
+            boss.dir *= -1;
+        }
+
+        if (
+            boss.x < canvas.width * 0.55 ||
+            boss.x + boss.width > canvas.width
+        ) {
+            boss.xDir *= -1;
+        }
+    }
+
+    // STAGE4
+    else {
+
+        boss.rotation += 0.05;
+
+        boss.y += boss.speed * boss.dir;
+        boss.x += 3 * boss.xDir;
+
+        if (
+            boss.y < 0 ||
+            boss.y + boss.height > canvas.height
+        ) {
+            boss.dir *= -1;
+        }
+
+        if (
+            boss.x < canvas.width * 0.4 ||
+            boss.x + boss.width > canvas.width
+        ) {
+            boss.xDir *= -1;
+        }
+    }
     /* 発射 */
 
     bossShotFrames++;
@@ -476,15 +537,29 @@ function updateBoss() {
 ========================== */
 
 function drawBoss() {
+
     if (!boss || !boss.image) {
         return;
     }
 
+    ctx.save();
+
+    ctx.translate(
+        boss.x + boss.width / 2,
+        boss.y + boss.height / 2
+    );
+
+    ctx.rotate(
+        boss.rotation || 0
+    );
+
     ctx.drawImage(
         boss.image,
-        boss.x,
-        boss.y,
+        -boss.width / 2,
+        -boss.height / 2,
         boss.width,
         boss.height
     );
+
+    ctx.restore();
 }
