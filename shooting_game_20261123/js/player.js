@@ -9,6 +9,7 @@ let mouseControl = false;
 let mouseFiring = false;
 
 let autoFireFrame = 0;
+let laserFrames = 0;
 /* ==========================
    PLAYER
 ========================== */
@@ -24,6 +25,8 @@ const player = {
 };
 
 let weaponLevel = 1;
+let piercingShot = false;
+let laserMode = false;
 let moveX = 0;
 let moveY = 0;
 
@@ -86,25 +89,14 @@ function shoot() {
         player.y + player.height / 2 - 6;
 
     // レーザー
-    if (laserMode) {
+if (laserMode) {
 
-        bullets.push({
-            x: bulletX,
-            y: player.y + player.height / 2 - 4,
+    laserFrames = 8;
 
-            width: canvas.width,
-            height: 8,
+    playSound(1000, 0.08);
 
-            dx: 0,
-            dy: 0,
-
-            laser: true,
-            piercing: true
-        });
-
-        playSound(1000, 0.08);
-        return;
-    }
+    return;
+}
 
     // Lv1
     if (weaponLevel === 1) {
@@ -373,6 +365,9 @@ else if (score >= 1000) {
 
         autoFireFrame = 0;
     }
+    if (laserFrames > 0) {
+    laserFrames--;
+}
 }
 
 /* ==========================
@@ -405,6 +400,21 @@ function drawPlayerAndBullets() {
             );
         }
     });
+    if (laserFrames > 0) {
+
+    ctx.save();
+
+    ctx.fillStyle = "#00ffff";
+
+    ctx.fillRect(
+        player.x + player.width,
+        player.y + player.height / 2 - 4,
+        canvas.width,
+        8
+    );
+
+    ctx.restore();
+}
 }
 
 /* ==========================

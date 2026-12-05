@@ -77,15 +77,7 @@ function updateEnemiesAndBullets() {
 
     updateEnemySpawner();
 
-    /* ==========================
-       ENEMIES
-    ========================== */
-
-    for (
-        let ei = enemies.length - 1;
-        ei >= 0;
-        ei--
-    ) {
+    for (let ei = enemies.length - 1; ei >= 0; ei--) {
 
         const e = enemies[ei];
 
@@ -93,15 +85,46 @@ function updateEnemiesAndBullets() {
 
         e.x -= e.speed;
 
-        if (e.x < -100) {
+        // レーザー命中
+        if (
+            laserFrames > 0 &&
+            hit(
+                {
+                    x: player.x + player.width,
+                    y: player.y + player.height / 2 - 4,
+                    width: canvas.width,
+                    height: 8
+                },
+                e
+            )
+        ) {
 
             enemies.splice(ei, 1);
 
+            score += 100;
+
+            createExplosion(
+                e.x + e.width / 2,
+                e.y + e.height / 2
+            );
+
+            startShake(3, 8);
+
+            // ←重要
+            checkBossSpawnCondition();
+
+            continue;
+        }
+
+        // 画面外
+        if (e.x < -100) {
+            enemies.splice(ei, 1);
             continue;
         }
 
         let enemyDestroyed = false;
 
+        // 通常弾命中
         for (
             let bi = bullets.length - 1;
             bi >= 0;
@@ -110,9 +133,7 @@ function updateEnemiesAndBullets() {
 
             const bullet = bullets[bi];
 
-            if (!bullet) {
-                continue;
-            }
+            if (!bullet) continue;
 
             if (hit(e, bullet)) {
 
@@ -126,7 +147,10 @@ function updateEnemiesAndBullets() {
 
                 score += 100;
 
-                if (Math.random() < 0.15) {
+                if (
+                    Math.random() < 0.15 &&
+                    items.length < 10
+                ) {
 
                     items.push({
                         x: e.x,
@@ -145,10 +169,7 @@ function updateEnemiesAndBullets() {
 
                 startShake(3, 8);
 
-                playSound(
-                    300,
-                    0.06
-                );
+                playSound(300, 0.06);
 
                 checkBossSpawnCondition();
 
@@ -163,6 +184,7 @@ function updateEnemiesAndBullets() {
             continue;
         }
 
+        // プレイヤー接触
         if (hit(e, player)) {
 
             enemies.splice(ei, 1);
@@ -170,17 +192,12 @@ function updateEnemiesAndBullets() {
             player.hp -= 20;
 
             createExplosion(
-                player.x +
-                player.width / 2,
-                player.y +
-                player.height / 2,
+                player.x + player.width / 2,
+                player.y + player.height / 2,
                 "#00ffff"
             );
 
-            startShake(
-                10,
-                15
-            );
+            startShake(10, 15);
 
             playSound(
                 100,
@@ -188,23 +205,15 @@ function updateEnemiesAndBullets() {
             );
         }
     }
+    // ==========================
+    // ENEMY BULLETS
+    // ==========================
 
-    /* ==========================
-       ENEMY BULLETS
-    ========================== */
+    for (let i = enemyBullets.length - 1; i >= 0; i--) {
 
-    for (
-        let i = enemyBullets.length - 1;
-        i >= 0;
-        i--
-    ) {
+        const b = enemyBullets[i];
 
-        const b =
-            enemyBullets[i];
-
-        if (!b) {
-            continue;
-        }
+        if (!b) continue;
 
         b.x += b.dx;
         b.y += b.dy;
@@ -215,61 +224,37 @@ function updateEnemiesAndBullets() {
             b.y < -50 ||
             b.y > canvas.height + 50
         ) {
-
             enemyBullets.splice(i, 1);
-
             continue;
         }
-
         let bulletCleared = false;
 
-        /* ==========================
-           BULLET VS BULLET
-        ========================== */
-
         for (
-            let bi =
-                bullets.length - 1;
+            let bi = bullets.length - 1;
             bi >= 0;
             bi--
         ) {
 
-            const bullet =
-                bullets[bi];
+            const bullet = bullets[bi];
 
-            if (!bullet) {
-                continue;
-            }
+            if (!bullet) continue;
 
-            if (
-                hit(
-                    b,
-                    bullet
-                )
-            ) {
+            if (hit(b, bullet)) {
 
-                enemyBullets.splice(
-                    i,
-                    1
-                );
+                enemyBullets.splice(i, 1);
 
-                bullets.splice(
-                    bi,
-                    1
-                );
-
-                bulletCleared = true;
+                if (!bullet.piercing) {
+                    bullets.splice(bi, 1);
+                }
 
                 if (
                     shockwaves.length >=
                     MAX_SHOCKWAVES
                 ) {
-
                     shockwaves.shift();
                 }
 
                 shockwaves.push({
-
                     x: b.x,
                     y: b.y,
                     radius: 5,
@@ -292,18 +277,9 @@ function updateEnemiesAndBullets() {
                     2
                 );
 
-                startShake(
-                    2,
-                    4
-                );
+                startShake(2, 4);
 
-                /*
-                 * Safari対策
-                 */
-                // playSound(900, 0.03);
-
-                checkBossSpawnCondition();
-
+                bulletCleared = true;
                 break;
             }
         }
@@ -311,46 +287,49 @@ function updateEnemiesAndBullets() {
         if (bulletCleared) {
             continue;
         }
-
-        /* ==========================
-           PLAYER HIT
-        ========================== */
-
         if (
+            laserFrames > 0 &&
             hit(
-                b,
-                player
+                {
+                    x: player.x + player.width,
+                    y: player.y + player.height / 2 - 4,
+                    width: canvas.width,
+                    height: 8
+                },
+                b
             )
         ) {
 
-            enemyBullets.splice(
-                i,
-                1
+            enemyBullets.splice(i, 1);
+
+            createExplosion(
+                b.x,
+                b.y,
+                "#00ffff",
+                2
             );
+
+            continue;
+        }
+        if (hit(b, player)) {
+
+            enemyBullets.splice(i, 1);
 
             player.hp -= 10;
 
             createExplosion(
-                player.x +
-                player.width / 2,
-                player.y +
-                player.height / 2,
+                player.x + player.width / 2,
+                player.y + player.height / 2,
                 "#00ffff"
             );
 
-            startShake(
-                8,
-                12
-            );
+            startShake(8, 12);
 
-            playSound(
-                150,
-                0.15
-            );
+            playSound(150, 0.15);
         }
     }
+    // ここから下は敵弾処理（現在のコードをそのまま残す）
 }
-
 function drawEnemiesAndBullets() {
 
     enemies.forEach(e => {

@@ -77,10 +77,10 @@ const MAX_STAGE = 4;
 
 /* ステージごとのボスHP（なだらかな上昇） */
 const STAGE_BOSS_HP = {
-    1: 150,
-    2: 200,
-    3: 270,
-    4: 360
+    1: 250,
+    2: 1000,
+    3: 800,
+    4: 1500
 };
 const STAGE_BOSS_IMAGE = {
     1: "assets/png/yellow_sun.png",
