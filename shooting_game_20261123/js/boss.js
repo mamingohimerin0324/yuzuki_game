@@ -110,33 +110,31 @@ function finalizeBossSpawn() {
     const bossHp =
         STAGE_BOSS_HP[stage];
 
-    boss = {
+boss = {
+    image: bossImages[stage] || bossImages[1],
 
-        x: Math.max(
-            80,
-            canvas.width - 280
-        ),
+    x: Math.max(
+        80,
+        canvas.width - 280
+    ),
 
-        y: Math.max(
-            0,
-            canvas.height / 2 - 100
-        ),
+    y: Math.max(
+        0,
+        canvas.height / 2 - 100
+    ),
 
-        width: 240,
-        height: 200,
+    width: 240,
+    height: 200,
 
-        hp: bossHp,
-        maxHp: bossHp,
+    hp: bossHp,
+    maxHp: bossHp,
 
-        speed:
-            3 +
-            (
-                stage - 1
-            ) * 0.35,
+    speed:
+        3 +
+        (stage - 1) * 0.35,
 
-        dir: 1
-    };
-
+    dir: 1
+};
     lastBossHp = boss.hp;
 
     bossFill.style.width =
@@ -478,16 +476,12 @@ function updateBoss() {
 ========================== */
 
 function drawBoss() {
-
-    if (
-        !boss ||
-        !images.boss
-    ) {
+    if (!boss || !boss.image) {
         return;
     }
 
     ctx.drawImage(
-        images.boss,
+        boss.image,
         boss.x,
         boss.y,
         boss.width,

@@ -82,6 +82,13 @@ const STAGE_BOSS_HP = {
     3: 270,
     4: 360
 };
+const STAGE_BOSS_IMAGE = {
+    1: "assets/png/yellow_sun.png",
+    2: "assets/png/water_spider.png",
+    3: "assets/png/red_can.png",
+    4: "assets/png/water_spider.png"
+};
+
 
 /* 各ステージ内で獲得する目標スコア */
 const STAGE_BOSS_SCORE = {
@@ -421,6 +428,7 @@ function updateBGM() {
     );
 }
 
+const bossImages = {};
 /* ==========================
    ASSETS & EFFECTS & RANKING
 ========================== */
@@ -448,8 +456,15 @@ function loadImageAndCache(src, w, h) {
 
 async function loadAssets() {
     images.player = await loadImageAndCache("assets/svg/player.svg", 60, 60);
-    images.enemy = await loadImageAndCache("assets/svg/enemy.svg", 50, 50);
-    images.boss = await loadImageAndCache("assets/svg/boss.svg", 240, 200);
+    images.enemy = await loadImageAndCache("assets/png/water_spider.png", 50, 50);
+    for (const stageNo in STAGE_BOSS_IMAGE) {
+        bossImages[stageNo] =
+            await loadImageAndCache(
+                STAGE_BOSS_IMAGE[stageNo],
+                240,
+                200
+            );
+    }
     images.bullet = await loadImageAndCache("assets/svg/bullet.svg", 20, 12);
 }
 
