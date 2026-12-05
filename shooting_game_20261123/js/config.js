@@ -86,7 +86,7 @@ const STAGE_BOSS_IMAGE = {
     1: "assets/png/yellow_sun.png",
     2: "assets/png/water_spider.png",
     3: "assets/png/red_can.png",
-    4: "assets/png/water_spider.png"
+    4: "assets/png/Kite.png"
 };
 
 
